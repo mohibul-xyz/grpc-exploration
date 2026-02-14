@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package payment;
+
+// Payment status enum
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  SUCCESS = 1;
+  FAILED = 2;
+}
+
+// Request message for processing payment
+message ProcessPaymentRequest {
+  string order_id = 1;
+  string card_number = 2;
+  string expiry = 3;
+  string cvv = 4;
+  double amount = 5;
+}
+
+// Response message for payment processing
+message ProcessPaymentResponse {
+  string payment_id = 1;
+  PaymentStatus status = 2;
+  string message = 3;
+}
+
+// Payment service definition
+service PaymentService {
+  rpc ProcessPayment(ProcessPaymentRequest) returns (ProcessPaymentResponse);
+}

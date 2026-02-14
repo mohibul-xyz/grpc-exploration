@@ -1,0 +1,124 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database for Payment Service
+  payment-db:
+    image: postgres:15-alpine
+    container_name: payment-db
+    environment:
+      POSTGRES_USER: payment_user
+      POSTGRES_PASSWORD: payment_pass
+      POSTGRES_DB: payment_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - payment_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U payment_user -d payment_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices
+
+  # PostgreSQL database for Order Service
+  order-db:
+    image: postgres:15-alpine
+    container_name: order-db
+    environment:
+      POSTGRES_USER: order_user
+      POSTGRES_PASSWORD: order_pass
+      POSTGRES_DB: order_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - order_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U order_user -d order_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices
+
+  # Payment Service (gRPC)
+  payment-service:
+    build:
+      context: .
+      dockerfile: ./payment-service/Dockerfile
+    container_name: payment-service
+    environment:
+      DATABASE_URL: postgresql://payment_user:payment_pass@payment-db:5432/payment_db
+      PAYMENT_SERVICE_PORT: 50052
+    ports:
+      - "50052:50052"
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    networks:
+      - microservices
+    restart: unless-stopped
+
+  # Order Service (gRPC)
+  order-service:
+    build:
+      context: .
+      dockerfile: ./order-service/Dockerfile
+    container_name: order-service
+    environment:
+      DATABASE_URL: postgresql://order_user:order_pass@order-db:5432/order_db
+      ORDER_SERVICE_PORT: 50051
+      PAYMENT_SERVICE_HOST: payment-service
+      PAYMENT_SERVICE_PORT: 50052
+    ports:
+      - "50051:50051"
+    depends_on:
+      order-db:
+        condition: service_healthy
+      payment-service:
+        condition: service_started
+    networks:
+      - microservices
+    restart: unless-stopped
+
+  # API Gateway (FastAPI)
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ./api-gateway/Dockerfile
+    container_name: api-gateway
+    environment:
+      API_GATEWAY_PORT: 8000
+      ORDER_SERVICE_HOST: order-service
+      ORDER_SERVICE_PORT: 50051
+    ports:
+      - "8000:8000"
+    depends_on:
+      - order-service
+    networks:
+      - microservices
+    restart: unless-stopped
+
+  # Frontend (React + Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api-gateway
+    networks:
+      - microservices
+    restart: unless-stopped
+
+networks:
+  microservices:
+    driver: bridge
+
+volumes:
+  payment_data:
+  order_data:

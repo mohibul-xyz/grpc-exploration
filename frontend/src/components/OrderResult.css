@@ -1,0 +1,128 @@
+.order-result-container {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.result-icon {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: bold;
+  margin: 0 auto 30px;
+}
+
+.result-icon.success {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  color: white;
+}
+
+.result-icon.failure {
+  background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+  color: white;
+}
+
+.result-title {
+  font-size: 2rem;
+  margin-bottom: 15px;
+}
+
+.result-title.success {
+  color: #11998e;
+}
+
+.result-title.failure {
+  color: #eb3349;
+}
+
+.result-message {
+  font-size: 1.1rem;
+  color: #666;
+  margin-bottom: 30px;
+}
+
+.result-details {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: #555;
+}
+
+.detail-value {
+  font-family: 'Courier New', monospace;
+  color: #333;
+  font-weight: 500;
+}
+
+.detail-value.status-confirmed {
+  color: #11998e;
+  font-weight: 700;
+}
+
+.detail-value.status-failed {
+  color: #eb3349;
+  font-weight: 700;
+}
+
+.success-info,
+.failure-info {
+  background: #f0f8ff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.success-info {
+  background: #e8f5e9;
+  border: 1px solid #c8e6c9;
+}
+
+.failure-info {
+  background: #ffebee;
+  border: 1px solid #ffcdd2;
+}
+
+.success-info p,
+.failure-info p {
+  margin: 8px 0;
+  color: #555;
+}
+
+.new-order-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 16px 40px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.new-order-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
